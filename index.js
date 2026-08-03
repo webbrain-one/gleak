@@ -24,6 +24,22 @@ exports.version = JSON.parse(
 exports.middleware = function gleakMiddleware (stream, format) {
   var g = new Gleak;
 
+  if (stream && typeof stream === 'object') {
+    if (stream instanceof Gleak) {
+      g = stream;
+      stream = undefined;
+    } else if (stream.ignore || stream.whitelist) {
+      var opts = stream;
+      if (opts.ignore) {
+        var i = opts.ignore.length;
+        while (i--) g.ignore(opts.ignore[i]);
+      }
+      if (opts.whitelist) g.whitelist = opts.whitelist;
+      stream = opts.stream;
+      format = opts.format;
+    }
+  }
+
   if (!format) {
     switch (typeof stream) {
       case 'string':
